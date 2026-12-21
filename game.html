@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>水果切割游戏 | 创新空间</title>
+    <meta name="description" content="水果切割游戏：移动鼠标或滑动手指切开下落的水果，在时间结束前拿到高分。">
+    <meta name="theme-color" content="#f0f8ff">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f0f8ff;
+        }
+        #gameInfo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            max-width: 600px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            padding: 20px;
+            z-index: 10;
+        }
+        #gameInfo h1 {
+            font-size: 2.5em;
+            color: #ff6347;
+            margin-bottom: 10px;
+        }
+        #gameInfo p, #gameInfo ul {
+            font-size: 1.2em;
+            color: #333;
+        }
+        #gameInfo ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        #gameInfo li {
+            margin: 5px 0;
+        }
+        #startButton {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 1.2em;
+            color: white;
+            background-color: #ff6347;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #startButton:hover {
+            background-color: #e5533d;
+        }
+        #backLink {
+            position: absolute;
+            top: 14px;
+            left: 16px;
+            z-index: 20;
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 0.95em;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 6px 12px;
+            border-radius: 999px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+    </style>
+</head>
+<body>
+    <a id="backLink" href="/">&larr; 返回首页</a>
+    <div id="gameInfo">
+        <h1>水果切割游戏</h1>
+        <p>欢迎来到水果切割游戏！在这里，你的目标是切割尽可能多的水果来获得高分。</p>
+        <h2>游戏玩法</h2>
+        <ul>
+            <li>使用鼠标或触摸屏滑动来切割水果。</li>
+            <li>每切割一个水果得分，切割多个水果可以获得连击加分。</li>
+            <li>小心炸弹，切到炸弹会扣分或结束游戏。</li>
+            <li>尽量在时间结束前获得最高分数！</li>
+        </ul>
+        <button id="startButton" type="button">开始游戏</button>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+    <script src="scripts/game.js"></script>
+</body>
+</html>
