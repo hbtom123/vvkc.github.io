@@ -1,37 +1,563 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>一页一世界 · vvkc.com</title><meta name="description" content="整个站就一页，每天一个视觉与声音小实验。"><link rel="canonical" href="https://vvkc.com/"><link rel="icon" href="favicon.svg">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vvkc · Get Your Chinese Name from Classical Poetry</title>
+<meta name="description" content="Get your Chinese name from 389,355 classical Chinese poems. Sound like your English name, carry the meaning you love, with pinyin, pronunciation and the original poem line.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23b03a2e'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='%23fff8ec' font-family='serif'>名</text></svg>">
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#05060f;color:#e8ecff;font-family:system-ui,"PingFang SC",sans-serif}
-canvas{position:fixed;inset:0;width:100%;height:100%}
-.ui{position:fixed;inset:auto 0 0;text-align:center;padding:1.5rem;z-index:2;text-shadow:0 2px 12px #000}
-h1{font-weight:200;letter-spacing:.5em;font-size:clamp(1.4rem,5vw,2.4rem);margin:.2rem}
-p{opacity:.75}button{font:inherit;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.4);padding:.6rem 1.4rem;border-radius:2rem;cursor:pointer;backdrop-filter:blur(6px)}
-.universe{display:flex;flex-wrap:wrap;gap:.4rem .9rem;justify-content:center;padding:1rem;font-size:.8rem;opacity:.8}.universe a{color:inherit}
-</style></head><body>
-<canvas id="c"></canvas>
-<div class="ui"><h1>一页一世界</h1><p id="hint">移动手指或鼠标，星尘会跟着你 · 点击任意处，听一颗星星的声音</p>
-<button id="sound">🔊 开启星声</button>
-<nav class="universe"><span>🪐 小宇宙</span><a href="https://dola.cn">人机实验室</a><a href="https://questyle.cn">每日未来</a><a href="https://vcvk.com">诗词漫游</a><a href="https://vvka.com">人生计算器</a><a href="https://vnke.com">每周小玩具</a><a href="https://ekke.cn">怪点子博物馆</a><a href="https://vvkc.com">一页一世界</a></nav></div>
+:root{--paper:#f7f1e3;--paper2:#efe5cf;--ink:#2b2620;--muted:#7a6f5f;--red:#b03a2e;--gold:#b98a3c;--card:#fffaf0;--line:#ddd0b4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,'Times New Roman','Songti SC','STSong','SimSun',serif;background-image:radial-gradient(ellipse at 20% 0%,rgba(185,138,60,.12),transparent 55%),radial-gradient(ellipse at 90% 10%,rgba(176,58,46,.07),transparent 50%)}
+a{color:var(--red)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px 70px}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:10px;flex-wrap:wrap}
+.logo{font-size:20px;letter-spacing:.14em}.logo b{color:var(--red)}
+.langs{display:flex;gap:4px;flex-wrap:wrap}
+.langs button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 11px;cursor:pointer;font:inherit;font-size:13px;color:var(--muted)}
+.langs button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.hero{text-align:center;padding:34px 0 8px;position:relative}
+.seal{display:inline-grid;place-items:center;width:64px;height:64px;background:var(--red);color:#fff8ec;font-size:34px;border-radius:10px;transform:rotate(-3deg);box-shadow:0 4px 14px rgba(176,58,46,.35);margin-bottom:16px}
+h1{font-size:clamp(30px,5.4vw,52px);line-height:1.15;margin:0 0 12px;font-weight:600}
+h1 .zh{display:block;font-size:.52em;letter-spacing:.35em;color:var(--muted);margin-top:10px;font-weight:400}
+.sub{color:var(--muted);font-size:clamp(15px,2.2vw,18px);max-width:680px;margin:0 auto;line-height:1.6}
+.stats{display:flex;gap:26px;justify-content:center;margin:22px 0 6px;flex-wrap:wrap}
+.stats div{text-align:center}.stats b{font-size:24px;color:var(--red);display:block}.stats span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:26px 0;box-shadow:0 10px 30px rgba(90,70,40,.08)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+label{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+input,select{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:#fffdf7;font:inherit;font-size:16px;color:var(--ink)}
+input:focus,select:focus{outline:2px solid rgba(176,58,46,.35);border-color:var(--red)}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.chips button{border:1px solid var(--line);background:#fffdf7;border-radius:999px;padding:6px 13px;cursor:pointer;font:inherit;font-size:14px}
+.chips button:hover{border-color:var(--red);color:var(--red)}
+.go{display:block;width:100%;margin-top:20px;padding:16px;border:0;border-radius:12px;background:var(--red);color:#fff8ec;font:inherit;font-size:19px;letter-spacing:.06em;cursor:pointer;box-shadow:0 8px 20px rgba(176,58,46,.3)}
+.go:hover{filter:brightness(1.07)}.go:active{transform:translateY(1px)}
+.hint{color:var(--muted);font-size:13.5px;text-align:center;margin-top:10px;line-height:1.55}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:8px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px 16px;position:relative;overflow:hidden;animation:rise .45s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card:before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--red),var(--gold))}
+.fullname{font-size:44px;letter-spacing:.18em;text-align:center;margin:6px 0 2px;font-family:'Songti SC','STSong','SimSun',serif}
+.pinyin{text-align:center;color:var(--red);font-size:19px;letter-spacing:.04em}
+.surname-note{text-align:center;color:var(--muted);font-size:13px;margin-top:3px}
+.line{margin:16px 0 4px;text-align:center;font-size:19px;letter-spacing:.14em;font-family:'Songti SC','STSong','SimSun',serif}
+.source{text-align:center;color:var(--muted);font-size:13.5px;line-height:1.5}
+.meaning{font-size:14.5px;line-height:1.65;color:#4a4236;margin:13px 0 4px}
+.meaning b{color:var(--ink)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tags span{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--muted)}
+.actions{display:flex;gap:7px;margin-top:15px;flex-wrap:wrap}
+.actions button{flex:1;min-width:62px;padding:9px 6px;border:1px solid var(--line);background:#fffdf7;border-radius:9px;cursor:pointer;font:inherit;font-size:13.5px}
+.actions button:hover{border-color:var(--red);color:var(--red)}
+.actions button.fav-on{background:var(--red);color:#fff8ec;border-color:var(--red)}
+.more{display:block;margin:18px auto;padding:13px 34px;border:1px solid var(--ink);background:transparent;border-radius:999px;font:inherit;font-size:16px;cursor:pointer}
+.more:hover{background:var(--ink);color:var(--paper)}
+section.know{margin-top:56px}
+h2{font-size:clamp(24px,3.6vw,34px);text-align:center;margin:0 0 6px}
+h2 .zh{display:block;font-size:.55em;letter-spacing:.4em;color:var(--muted);margin-top:6px;font-weight:400}
+.know-sub{text-align:center;color:var(--muted);margin:0 auto 24px;max-width:620px;line-height:1.6}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.kcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.kcard h3{margin:0 0 4px;font-size:19px}.kcard h3 .zh{color:var(--red);font-size:.85em;margin-left:6px;letter-spacing:.1em}
+.kcard p{font-size:14.5px;line-height:1.7;color:#4a4236;margin:8px 0 0}
+.kcard .eg{background:var(--paper2);border-radius:10px;padding:10px 13px;font-size:14px;line-height:1.65;margin-top:11px}
+footer{margin-top:60px;text-align:center;color:var(--muted);font-size:13.5px;line-height:2}
+footer nav a{margin:0 7px;text-decoration:none;color:var(--muted)}footer nav a:hover{color:var(--red)}
+.favbar{text-align:center;margin:14px 0 0}.favbar button{background:none;border:0;color:var(--red);font:inherit;cursor:pointer;font-size:15px;text-decoration:underline}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--paper);padding:11px 22px;border-radius:999px;font-size:14.5px;transition:.3s;z-index:9;opacity:0}
+.toast.show{transform:translateX(-50%);opacity:1}
+@media(max-width:560px){.fullname{font-size:38px}.panel{padding:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="logo"><b>vvkc</b> · <span data-i="brand">Chinese Name Studio</span></div>
+  <nav class="langs" id="langs"></nav>
+</header>
+
+<div class="hero">
+  <div class="seal">名</div>
+  <h1><span data-i="h1">Get your Chinese name from 389,355 classical poems</span><span class="zh">诗 词 取 名</span></h1>
+  <p class="sub" data-i="sub">For centuries, Chinese parents have named children from the Book of Poetry and the Songs of Chu. Now it's your turn — a name that sounds like you, means something beautiful, and carries a line of poetry with it.</p>
+  <div class="stats">
+    <div><b>389,355</b><span data-i="st1">poems in the library</span></div>
+    <div><b id="statNames">4,800+</b><span data-i="st2">name candidates</span></div>
+    <div><b>19</b><span data-i="st3">classic collections</span></div>
+    <div><b>7</b><span data-i="st4">languages</span></div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="grid">
+    <div><label data-i="lEn">Your name (sounds like…)</label><input id="inEn" placeholder="e.g. Michael, Sofia, Emma" autocomplete="off"></div>
+    <div><label data-i="lMeaning">Meaning you love</label><input id="inMeaning" placeholder="e.g. free, brave, ocean / 自由" autocomplete="off"></div>
+    <div><label data-i="lGender">Style</label><select id="inGender">
+      <option value="n" data-i="gAny">Any style</option><option value="f" data-i="gF">Feminine</option><option value="m" data-i="gM">Masculine</option>
+    </select></div>
+    <div><label data-i="lSource">Poetry source</label><select id="inSource"><option value="" data-i="srcAny">All classics</option></select></div>
+    <div><label data-i="lSurname">Family name (surname)</label><select id="inSurname">
+      <option value="auto" data-i="surAuto">Choose a beautiful one for me</option>
+      <option value="none" data-i="surNone">Given name only</option>
+      <option value="sound" data-i="surSound">Match my name's sound</option>
+    </select></div>
+    <div><label data-i="lVibe">Vibe</label><select id="inVibe">
+      <option value="" data-i="vAny">Any vibe</option>
+      <option value="nature" data-i="vNature">Nature</option><option value="water" data-i="vWater">Water</option>
+      <option value="light" data-i="vLight">Light</option><option value="jade" data-i="vJade">Jade &amp; treasure</option>
+      <option value="virtue" data-i="vVirtue">Virtue &amp; wisdom</option><option value="free" data-i="vFree">Freedom</option>
+      <option value="calm" data-i="vCalm">Calm</option><option value="bright" data-i="vBright">Bright</option>
+      <option value="strong" data-i="vStrong">Strong</option><option value="gentle" data-i="vGentle">Gentle</option>
+    </select></div>
+  </div>
+  <div class="chips" id="meaningChips"></div>
+  <button class="go" id="btnGo" data-i="go">✦ &nbsp;Find my Chinese name</button>
+  <p class="hint" data-i="hint">Tip: fill in your own name to get names that sound like you — or type a meaning like “ocean” and let the poets choose.</p>
+  <div class="favbar"><button id="btnFavs" data-i="favs">♥ My saved names</button></div>
+</div>
+
+<div class="results" id="results"></div>
+<button class="more" id="btnMore" style="display:none" data-i="more">↻ &nbsp;Show me more</button>
+
+<section class="know" id="knowledge">
+  <h2><span data-i="kTitle">The art of Chinese names</span><span class="zh">取 名 之 道</span></h2>
+  <p class="know-sub" data-i="kSub">A Chinese name is a tiny poem you carry for life. Here is the 3,000-year story behind it.</p>
+  <div class="kgrid" id="kgrid"></div>
+</section>
+
+<footer>
+  <nav>
+    <a href="https://dola.cn">dola.cn</a>·<a href="https://questyle.cn">questyle.cn</a>·<a href="https://vcvk.com">vcvk.com 诗词库</a>·<a href="https://vvka.com">vvka.com</a>·<a href="https://vnke.com">vnke.com</a>·<a href="https://ekke.cn">ekke.cn</a>·<a href="https://vvkc.com">vvkc.com</a>
+  </nav>
+  <div data-i="foot">Poetry data from the vcvk.com library of 389,355 classical poems · Names are suggestions — pick the one that feels like you.</div>
+</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script src="data.js"></script>
 <script>
-const cv=document.getElementById('c'),ctx=cv.getContext('2d');let W,H,stars=[],mx=.5,my=.5,audio=null;
-const daySeed=new Date().toDateString();let seed=[...daySeed].reduce((a,c)=>a+c.charCodeAt(0),0);
-const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
-function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;
-stars=Array.from({length:220},()=>({x:rnd()*W,y:rnd()*H,r:rnd()*1.8+.3,p:rnd()*6.28}));}
-resize();addEventListener('resize',resize);
-addEventListener('pointermove',e=>{mx=e.clientX/W;my=e.clientY/H});
-function draw(t){ctx.fillStyle='rgba(5,6,15,.25)';ctx.fillRect(0,0,W,H);
-for(const s of stars){const tw=.5+.5*Math.sin(t/900+s.p);
-const x=s.x+(mx-.5)*30*s.r,y=s.y+(my-.5)*30*s.r;
-ctx.beginPath();ctx.arc(x,y,s.r,0,6.29);ctx.fillStyle=`rgba(200,215,255,${.25+.75*tw})`;ctx.fill();}
-requestAnimationFrame(draw)}requestAnimationFrame(draw);
-document.getElementById('sound').onclick=e=>{e.stopPropagation();
-if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
-document.getElementById('hint').textContent='星声已开启，点击任意处弹一颗星星 ✨';};
-addEventListener('pointerdown',e=>{if(!audio)return;
-const notes=[523.25,587.33,659.25,783.99,880,1046.5];
-const o=audio.createOscillator(),g=audio.createGain();
-o.frequency.value=notes[Math.floor(e.clientX/W*notes.length)];
-g.gain.setValueAtTime(.18,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+1.6);
-o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+1.6);});
-</script></body></html>
+const I18N={
+en:{brand:"Chinese Name Studio",h1:"Get your Chinese name from 389,355 classical poems",sub:"For centuries, Chinese parents have named children from the Book of Poetry and the Songs of Chu. Now it's your turn — a name that sounds like you, means something beautiful, and carries a line of poetry with it.",st1:"poems in the library",st2:"name candidates",st3:"classic collections",st4:"languages",lEn:"Your name (sounds like…)",lMeaning:"Meaning you love",lGender:"Style",gAny:"Any style",gF:"Feminine",gM:"Masculine",lSource:"Poetry source",srcAny:"All classics",lSurname:"Family name (surname)",surAuto:"Choose a beautiful one for me",surNone:"Given name only",surSound:"Match my name's sound",lVibe:"Vibe",vAny:"Any vibe",vNature:"Nature",vWater:"Water",vLight:"Light",vJade:"Jade & treasure",vVirtue:"Virtue & wisdom",vFree:"Freedom",vCalm:"Calm",vBright:"Bright",vStrong:"Strong",vGentle:"Gentle",go:"✦  Find my Chinese name",hint:"Tip: fill in your own name to get names that sound like you — or type a meaning like “ocean” and let the poets choose.",favs:"♥ My saved names",more:"↻  Show me more",kTitle:"The art of Chinese names",kSub:"A Chinese name is a tiny poem you carry for life. Here is the 3,000-year story behind it.",foot:"Poetry data from the vcvk.com library of 389,355 classical poems · Names are suggestions — pick the one that feels like you.",from:"from",by:"by",means:"What it means",surnameIs:"Family name",givenIs:"Given name",listen:"Listen",save:"Save",saved:"Saved",copy:"Copy",card:"Name card",copied:"Copied!",noFav:"No saved names yet — tap ♥ Save on a name you love.",soundLike:"Sounds close to",expresses:"Expresses your idea of",lineMeans:"The line evokes",chips:["free","brave","ocean","moonlight","wisdom","peaceful","hope","dream","gentle","strong","joyful","elegant"]},
+zh:{brand:"诗词取名",h1:"从 389,355 首古典诗词里，取一个中文名",sub:"几千年来，中国父母从《诗经》《楚辞》里为孩子取名。现在轮到你了——一个读音像你、寓意美好、还带着一句诗的名字。",st1:"诗词库藏诗",st2:"名字候选",st3:"经典文集",st4:"种语言",lEn:"你的名字（读音相近）",lMeaning:"想要的寓意",lGender:"风格",gAny:"不限",gF:"偏女性",gM:"偏男性",lSource:"诗词出处",srcAny:"全部经典",lSurname:"姓氏",surAuto:"帮我选一个好听的姓",surNone:"只要名字",surSound:"与我的名字读音相近",lVibe:"气质",vAny:"不限",vNature:"自然",vWater:"水",vLight:"光",vJade:"玉",vVirtue:"品德智慧",vFree:"自由",vCalm:"宁静",vBright:"明亮",vStrong:"刚强",vGentle:"温柔",go:"✦  为我取名",hint:"小提示：填你的英文名，生成读音相近的中文名；或输入「自由」「大海」这样的寓意，让诗人替你选。",favs:"♥ 我收藏的名字",more:"↻  再换一批",kTitle:"取名之道",kSub:"中文名是随身携带的一首小诗。这是它三千年的故事。",foot:"诗词数据来自 vcvk.com 389,355 首古典诗词库 · 名字仅供参考，选那个最像你的。",from:"出自",by:"作者",means:"寓意",surnameIs:"姓",givenIs:"名",listen:"朗读",save:"收藏",saved:"已收藏",copy:"复制",card:"名字卡",copied:"已复制！",noFav:"还没有收藏——点名字卡上的「收藏」吧。",soundLike:"读音接近",expresses:"表达了你想要的",lineMeans:"诗句意境",chips:["自由","勇敢","大海","月光","智慧","宁静","希望","梦想","温柔","刚强","喜悦","优雅"]},
+ja:{brand:"中国語名スタジオ",h1:"389,355首の古典詩から、あなたの中国語名を",sub:"何世紀もの間、中国の親は『詩経』や『楚辞』から子供に名付けてきました。今度はあなたの番です。あなたの響きに近く、美しい意味を持ち、一句の詩を携えた名前を。",st1:"蔵詩数",st2:"名前候補",st3:"古典文集",st4:"言語",lEn:"あなたのお名前（響き）",lMeaning:"込めたい意味",lGender:"スタイル",gAny:"指定なし",gF:"女性的",gM:"男性的",lSource:"詩の出典",srcAny:"すべての古典",lSurname:"姓",surAuto:"美しい姓を選んで",surNone:"名のみ",surSound:"私の名前の響きに近く",lVibe:"雰囲気",vAny:"指定なし",vNature:"自然",vWater:"水",vLight:"光",vJade:"玉",vVirtue:"徳と知恵",vFree:"自由",vCalm:"静けさ",vBright:"明るさ",vStrong:"強さ",vGentle:"優しさ",go:"✦  中国語名を探す",hint:"ヒント：ご自分の名前を入れると響きの近い名前が、意味を入れると詩人が選んだ名前が出ます。",favs:"♥ 保存した名前",more:"↻  もっと見る",kTitle:"中国語名の芸術",kSub:"中国語名は一生携える小さな詩。その三千年の物語をどうぞ。",foot:"詩データは vcvk.com の古典詩389,355首ライブラリより · 名前は提案です。",from:"出典",by:"作者",means:"意味",surnameIs:"姓",givenIs:"名",listen:"聞く",save:"保存",saved:"保存済み",copy:"コピー",card:"名刺カード",copied:"コピーしました！",noFav:"まだ保存した名前がありません。",soundLike:"響きが近い",expresses:"あなたの想いを表す",lineMeans:"詩句の情景",chips:["free","brave","ocean","moonlight","wisdom","peaceful","hope","dream"]},
+ko:{brand:"중국어 이름 스튜디오",h1:"389,355수의 고전 시에서 당신의 중국어 이름을",sub:"수세기 동안 중국 부모들은 『시경』과 『초사』에서 아이 이름을 지어 왔습니다. 이제 당신의 차례입니다. 당신과 비슷하게 들리고, 아름다운 뜻을 지니며, 시 한 구절을 품은 이름.",st1:"수록 시",st2:"이름 후보",st3:"고전 문집",st4:"언어",lEn:"당신의 이름 (발음)",lMeaning:"담고 싶은 의미",lGender:"스타일",gAny:"무관",gF:"여성적",gM:"남성적",lSource:"시 출처",srcAny:"모든 고전",lSurname:"성씨",surAuto:"아름다운 성을 골라줘",surNone:"이름만",surSound:"내 이름 발음과 가깝게",lVibe:"분위기",vAny:"무관",vNature:"자연",vWater:"물",vLight:"빛",vJade:"옥",vVirtue:"덕과 지혜",vFree:"자유",vCalm:"고요",vBright:"밝음",vStrong:"강함",vGentle:"부드러움",go:"✦  내 중국어 이름 찾기",hint:"팁: 본인 이름을 넣으면 발음이 비슷한 이름이, 의미를 넣으면 시인이 고른 이름이 나옵니다.",favs:"♥ 저장한 이름",more:"↻  더 보기",kTitle:"중국어 이름의 예술",kSub:"중국어 이름은 평생 지니는 작은 시입니다. 그 3천 년의 이야기.",foot:"시 데이터: vcvk.com 고전 시 389,355수 라이브러리 · 이름은 제안입니다.",from:"출처",by:"작가",means:"의미",surnameIs:"성",givenIs:"이름",listen:"듣기",save:"저장",saved:"저장됨",copy:"복사",card:"이름 카드",copied:"복사됨!",noFav:"아직 저장한 이름이 없습니다.",soundLike:"발음이 가까운",expresses:"당신의 생각을 담은",lineMeans:"시구의 정경",chips:["free","brave","ocean","moonlight","wisdom","peaceful","hope","dream"]},
+es:{brand:"Estudio de nombres chinos",h1:"Tu nombre chino, de 389.355 poemas clásicos",sub:"Durante siglos, los padres chinos han nombrado a sus hijos desde el Libro de la Poesía y las Canciones de Chu. Ahora es tu turno: un nombre que suene como tú, con un significado hermoso y un verso de poesía.",st1:"poemas en la biblioteca",st2:"nombres candidatos",st3:"colecciones clásicas",st4:"idiomas",lEn:"Tu nombre (suena como…)",lMeaning:"Significado que amas",lGender:"Estilo",gAny:"Cualquiera",gF:"Femenino",gM:"Masculino",lSource:"Fuente poética",srcAny:"Todos los clásicos",lSurname:"Apellido",surAuto:"Elige uno hermoso para mí",surNone:"Solo el nombre",surSound:"Parecido a mi nombre",lVibe:"Ambiente",vAny:"Cualquiera",vNature:"Naturaleza",vWater:"Agua",vLight:"Luz",vJade:"Jade",vVirtue:"Virtud y sabiduría",vFree:"Libertad",vCalm:"Calma",vBright:"Brillo",vStrong:"Fuerza",vGentle:"Dulzura",go:"✦  Encontrar mi nombre chino",hint:"Consejo: escribe tu nombre para obtener nombres que suenen como tú, o un significado como «ocean».",favs:"♥ Mis nombres guardados",more:"↻  Mostrar más",kTitle:"El arte de los nombres chinos",kSub:"Un nombre chino es un pequeño poema que llevas toda la vida. Esta es su historia de 3.000 años.",foot:"Datos de la biblioteca vcvk.com de 389.355 poemas clásicos · Los nombres son sugerencias.",from:"de",by:"por",means:"Significado",surnameIs:"Apellido",givenIs:"Nombre",listen:"Escuchar",save:"Guardar",saved:"Guardado",copy:"Copiar",card:"Tarjeta",copied:"¡Copiado!",noFav:"Aún no hay nombres guardados.",soundLike:"Suena parecido a",expresses:"Expresa tu idea de",lineMeans:"El verso evoca",chips:["free","brave","ocean","moonlight","wisdom","peaceful","hope","dream"]},
+fr:{brand:"Studio de noms chinois",h1:"Votre nom chinois, tiré de 389 355 poèmes classiques",sub:"Depuis des siècles, les parents chinois nomment leurs enfants d'après le Livre des Poèmes et les Chants de Chu. À votre tour : un nom qui vous ressemble, au sens magnifique, portant un vers de poésie.",st1:"poèmes dans la bibliothèque",st2:"noms candidats",st3:"collections classiques",st4:"langues",lEn:"Votre nom (sonne comme…)",lMeaning:"Signification aimée",lGender:"Style",gAny:"Indifférent",gF:"Féminin",gM:"Masculin",lSource:"Source poétique",srcAny:"Tous les classiques",lSurname:"Nom de famille",surAuto:"Choisissez-en un beau pour moi",surNone:"Prénom seulement",surSound:"Proche de mon nom",lVibe:"Ambiance",vAny:"Indifférente",vNature:"Nature",vWater:"Eau",vLight:"Lumière",vJade:"Jade",vVirtue:"Vertu et sagesse",vFree:"Liberté",vCalm:"Calme",vBright:"Éclat",vStrong:"Force",vGentle:"Douceur",go:"✦  Trouver mon nom chinois",hint:"Astuce : entrez votre nom pour des noms qui vous ressemblent, ou un sens comme « ocean ».",favs:"♥ Mes noms sauvegardés",more:"↻  En montrer plus",kTitle:"L'art des noms chinois",kSub:"Un nom chinois est un petit poème porté toute une vie. Voici son histoire de 3 000 ans.",foot:"Données de la bibliothèque vcvk.com (389 355 poèmes classiques) · Les noms sont des suggestions.",from:"tiré de",by:"par",means:"Signification",surnameIs:"Nom de famille",givenIs:"Prénom",listen:"Écouter",save:"Garder",saved:"Gardé",copy:"Copier",card:"Carte",copied:"Copié !",noFav:"Aucun nom sauvegardé pour le moment.",soundLike:"Sonne proche de",expresses:"Exprime votre idée de",lineMeans:"Le vers évoque",chips:["free","brave","ocean","moonlight","wisdom","peaceful","hope","dream"]},
+de:{brand:"Studio für chinesische Namen",h1:"Dein chinesischer Name aus 389.355 klassischen Gedichten",sub:"Seit Jahrhunderten benennen chinesische Eltern ihre Kinder nach dem Buch der Lieder und den Gesängen von Chu. Jetzt bist du dran — ein Name, der wie du klingt, etwas Schönes bedeutet und eine Gedichtzeile in sich trägt.",st1:"Gedichte in der Bibliothek",st2:"Namenskandidaten",st3:"klassische Sammlungen",st4:"Sprachen",lEn:"Dein Name (klingt wie…)",lMeaning:"Bedeutung, die du liebst",lGender:"Stil",gAny:"Egal",gF:"Weiblich",gM:"Männlich",lSource:"Gedichtquelle",srcAny:"Alle Klassiker",lSurname:"Familienname",surAuto:"Wähl einen schönen für mich",surNone:"Nur Vorname",surSound:"Ähnlich wie mein Name",lVibe:"Stimmung",vAny:"Egal",vNature:"Natur",vWater:"Wasser",vLight:"Licht",vJade:"Jade",vVirtue:"Tugend & Weisheit",vFree:"Freiheit",vCalm:"Ruhe",vBright:"Helligkeit",vStrong:"Stärke",vGentle:"Sanftheit",go:"✦  Meinen chinesischen Namen finden",hint:"Tipp: Gib deinen Namen ein für ähnlich klingende Namen — oder eine Bedeutung wie „ocean“.",favs:"♥ Meine gespeicherten Namen",more:"↻  Mehr zeigen",kTitle:"Die Kunst chinesischer Namen",kSub:"Ein chinesischer Name ist ein kleines Gedicht fürs Leben. Hier ist seine 3.000-jährige Geschichte.",foot:"Gedichtdaten aus der vcvk.com-Bibliothek mit 389.355 klassischen Gedichten · Namen sind Vorschläge.",from:"aus",by:"von",means:"Bedeutung",surnameIs:"Familienname",givenIs:"Vorname",listen:"Anhören",save:"Merken",saved:"Gemerkt",copy:"Kopieren",card:"Namenskarte",copied:"Kopiert!",noFav:"Noch keine gespeicherten Namen.",soundLike:"Klingt ähnlich wie",expresses:"Drückt deine Idee aus:",lineMeans:"Die Zeile beschwört",chips:["free","brave","ocean","moonlight","wisdom","peaceful","hope","dream"]}
+};
+const LANGS=[['en','English'],['zh','中文'],['ja','日本語'],['ko','한국어'],['es','Español'],['fr','Français'],['de','Deutsch']];
+
+// surname: [char, pinyin, gloss]
+const SURNAMES=[["李","Lǐ","plum tree — the most common surname in China"],["王","Wáng","king"],["张","Zhāng","to draw a bow"],["刘","Liú","battle-axe (ancient)"],["陈","Chén","to display / old state of Chen"],["杨","Yáng","poplar tree"],["黄","Huáng","yellow, the colour of earth and emperors"],["周","Zhōu","the Zhou dynasty"],["吴","Wú","the Wu kingdom"],["徐","Xú","slowly, gently"],["孙","Sūn","grandchild / descendant"],["胡","Hú","beard; the northern peoples"],["朱","Zhū","vermilion red"],["高","Gāo","tall, high"],["林","Lín","forest"],["何","Hé","what / how"],["郭","Guō","city wall"],["马","Mǎ","horse"],["罗","Luó","silk net"],["梁","Liáng","bridge / beam"],["宋","Sòng","the Song dynasty"],["郑","Zhèng","the Zheng state"],["谢","Xiè","to thank"],["韩","Hán","the Han state"],["唐","Táng","the Tang dynasty"],["冯","Féng","galloping horse"],["于","Yú","in / at"],["董","Dǒng","to supervise"],["萧","Xiāo","desolate, autumnal"],["程","Chéng","journey, procedure"],["曹","Cáo","the Cao state"],["袁","Yuán","long robe"],["邓","Dèng","the Deng state"],["许","Xǔ","to promise / allow"],["傅","Fù","teacher, tutor"],["沈","Shěn","deep, to sink"],["曾","Zēng","once, formerly"],["彭","Péng","the Peng state"],["吕","Lǚ","musical pitch"],["苏","Sū","to revive; perilla herb"],["卢","Lú","cottage"],["蒋","Jiǎng","the Jiang state"],["蔡","Cài","the Cai state"],["贾","Jiǎ","merchant"],["丁","Dīng","fourth heavenly stem"],["魏","Wèi","the Wei kingdom"],["薛","Xuē","the Xue state"],["叶","Yè","leaf"],["阎","Yán","gate of a lane"],["余","Yú","surplus, remaining"],["潘","Pān","rice-washing water"],["杜","Dù","birch-leaf pear"],["戴","Dài","to wear, to support"],["夏","Xià","summer; the Xia dynasty"],["钟","Zhōng","bell"],["汪","Wāng","vast water"],["田","Tián","field"],["任","Rén","responsibility"],["姜","Jiāng","ginger"],["范","Fàn","model, example"],["方","Fāng","square, upright"],["石","Shí","stone"],["姚","Yáo","the Yao clan"],["谭","Tán","deep pool"],["廖","Liào","empty, silent"],["邹","Zōu","the Zou state"],["熊","Xióng","bear"],["金","Jīn","gold"],["陆","Lù","land; the Lu state"],["郝","Hǎo","the Hao village"],["孔","Kǒng","Confucius's family name"],["白","Bái","white"],["崔","Cuī","lofty mountain"],["康","Kāng","health, well-being"],["毛","Máo","hair, feather"],["邱","Qiū","hill"],["秦","Qín","the Qin dynasty"],["江","Jiāng","river"],["史","Shǐ","history"],["顾","Gù","to look after"],["侯","Hóu","marquis"],["邵","Shào","the Shao state"],["孟","Mèng","eldest; Mencius's family"],["龙","Lóng","dragon"],["万","Wàn","ten thousand"],["段","Duàn","section"],["雷","Léi","thunder"],["钱","Qián","money"],["汤","Tāng","hot water, soup"],["尹","Yǐn","to govern"],["黎","Lí","dawn, black"],["易","Yì","change — as in the I Ching"],["常","Cháng","constant"],["武","Wǔ","martial"],["莫","Mò","do not / none"],["贺","Hè","to congratulate"],["赖","Lài","to rely on"],["龚","Gōng","to present respectfully"],["文","Wén","culture, letters"],["米","Mǐ","rice"],["麦","Mài","wheat"],["梅","Méi","plum blossom"],["安","Ān","peace"],["白","Bái","white"]];
+
+// meaning lexicon: keywords -> {chars, vibes, en, zh}
+const CONCEPTS=[
+{k:["free","freedom","liberty","自由","逍遥","自在"],chars:"云风鹏翔逸遥飞空鹤帆舟",v:["free"],en:"freedom — drifting clouds, wind and great wings",zh:"自由——云、风与展翅"},
+{k:["brave","courage","勇敢","勇气","无畏"],chars:"勇毅锋锐刚强侠剑",v:["strong"],en:"courage — a sharp edge and a resolute heart",zh:"勇敢——锋芒与毅力"},
+{k:["ocean","sea","大海","海洋","海"],chars:"海涛澜潮沧波帆",v:["water","free"],en:"the ocean — vast waves and open horizons",zh:"大海——波澜与辽远"},
+{k:["moon","moonlight","月","月亮","月光"],chars:"月皎皓影清辉",v:["light","gentle"],en:"moonlight — quiet radiance in the night",zh:"月光——夜里的清辉"},
+{k:["star","stars","星","星辰"],chars:"星辰曜熠灿",v:["light","bright"],en:"stars — small lights that never go out",zh:"星辰——不灭的微光"},
+{k:["light","bright","sun","sunshine","光","阳光","明亮"],chars:"明朗昭晖曦阳晴光辉",v:["light","bright"],en:"light — dawn breaking clear and bright",zh:"光——破晓的明亮"},
+{k:["wisdom","wise","智慧","聪明"],chars:"慧智哲睿敏灵",v:["virtue"],en:"wisdom — a clear, far-seeing mind",zh:"智慧——睿智通达"},
+{k:["peace","peaceful","calm","quiet","宁静","安宁","平静"],chars:"安宁静恬淡泊悠",v:["calm"],en:"peace — still water, an unhurried heart",zh:"宁静——止水般的心"},
+{k:["love","loving","爱","爱情"],chars:"爱恋慕惜情怜慈",v:["gentle"],en:"love — tenderness held close",zh:"爱——珍惜与眷恋"},
+{k:["hope","希望"],chars:"希望慕光晨曦",v:["bright"],en:"hope — looking toward the first light",zh:"希望——望向晨光"},
+{k:["dream","梦想","梦"],chars:"梦遥远想思",v:["gentle","free"],en:"dreams — the far country of the heart",zh:"梦想——心之远方"},
+{k:["strong","strength","power","刚强","力量","强大"],chars:"强毅刚健壮威磊",v:["strong"],en:"strength — firm as rock, steady as a mountain",zh:"刚强——坚如磐石"},
+{k:["gentle","kind","soft","温柔","善良"],chars:"婉娴淑柔慈善馨",v:["gentle"],en:"gentleness — softness with a kind heart",zh:"温柔——柔软而善良"},
+{k:["nature","forest","tree","自然","森林"],chars:"林森松竹梅兰叶",v:["nature"],en:"nature — pines, bamboo and green shade",zh:"自然——松竹与绿荫"},
+{k:["flower","blossom","花","花开"],chars:"花芳芬蓉棠桃蕊",v:["nature","gentle"],en:"flowers — fragrance carried on spring air",zh:"花——春风里的芬芳"},
+{k:["jade","玉"],chars:"玉瑾瑜珩璟琪琳玥",v:["jade"],en:"jade — China's most beloved stone: pure, warm, enduring",zh:"玉——温润而坚贞"},
+{k:["poetry","poet","诗","诗歌"],chars:"诗词墨琴书文韵",v:["virtue","gentle"],en:"poetry — ink, strings and a scholar's heart",zh:"诗——笔墨与琴心"},
+{k:["journey","travel","wander","远行","旅行","漂泊"],chars:"远遥行路帆舟归",v:["free"],en:"the journey — sails, roads and far horizons",zh:"远行——风帆与远方"},
+{k:["sky","heaven","天空","天"],chars:"天宇空云昊乾",v:["free","bright"],en:"the sky — vast, open, without ceiling",zh:"天空——辽阔无垠"},
+{k:["river","water","stream","江河","水","溪流"],chars:"江河溪泉湖清澄澜",v:["water"],en:"rivers — clear water finding its way",zh:"江河——清流自在"},
+{k:["mountain","山","高山"],chars:"山岳峰岭岩松",v:["nature","strong"],en:"mountains — still, high and enduring",zh:"高山——沉稳而长久"},
+{k:["spring","春天","春"],chars:"春桃杏柳燕芳",v:["nature","bright"],en:"spring — first blossoms and returning swallows",zh:"春天——花开燕归"},
+{k:["autumn","fall","秋天","秋"],chars:"秋枫霜菊雁",v:["nature","calm"],en:"autumn — maple red and clear, cool air",zh:"秋天——枫红气清"},
+{k:["snow","雪"],chars:"雪霜白皎洁",v:["nature","gentle"],en:"snow — white silence, pure and clean",zh:"雪——纯白寂静"},
+{k:["wind","风"],chars:"风帆翔逸云",v:["free","nature"],en:"wind — unseen, unfettered, everywhere",zh:"风——无形而自由"},
+{k:["cloud","云"],chars:"云霞岚霏悠",v:["nature","free"],en:"clouds — drifting without hurry or care",zh:"云——悠然自在"},
+{k:["joy","happy","happiness","喜悦","快乐","开心"],chars:"乐欢欣悦熙喜",v:["bright","gentle"],en:"joy — a heart full of morning light",zh:"喜悦——满心晨光"},
+{k:["honest","truth","真诚","诚实"],chars:"诚真信直正",v:["virtue"],en:"honesty — a straight and sincere heart",zh:"真诚——正直坦荡"},
+{k:["elegant","grace","优雅","雅致"],chars:"雅韵婉娴秀姿",v:["gentle","virtue"],en:"elegance — refined bearing, quiet charm",zh:"优雅——雅致从容"},
+{k:["noble","honor","高贵","荣耀"],chars:"荣华贵嘉轩麟",v:["bright","virtue"],en:"nobility — honour carried with grace",zh:"高贵——荣光与气度"},
+{k:["eternal","forever","永恒","长久"],chars:"永恒长久安泰",v:["calm","virtue"],en:"eternity — what time cannot wear away",zh:"永恒——历久弥新"},
+{k:["dawn","morning","清晨","黎明"],chars:"晨曦晖旭初晴",v:["light","bright"],en:"dawn — the day beginning in gold",zh:"清晨——金色的开始"},
+{k:["home","family","家","故乡"],chars:"家庭园安归怀",v:["calm","gentle"],en:"home — the place the heart returns to",zh:"家——心之归处"},
+{k:["music","song","音乐","歌"],chars:"琴歌音声韵舞",v:["gentle"],en:"music — strings, song and lingering resonance",zh:"音乐——琴歌余韵"},
+{k:["dragon","龙"],chars:"龙翔腾跃麟",v:["strong","bright"],en:"the dragon — power, luck and rising fortune",zh:"龙——力量与祥瑞"},
+{k:["phoenix","凤凰","凤"],chars:"凤鸾翔羽",v:["bright","gentle"],en:"the phoenix — rebirth and radiant grace",zh:"凤凰——涅槃与华彩"},
+{k:["luck","lucky","fortune","幸运","吉祥"],chars:"祥吉瑞福祺禧",v:["bright","virtue"],en:"good fortune — auspicious signs all around",zh:"吉祥——福瑞临门"},
+{k:["health","healthy","健康"],chars:"康健安泰宁",v:["virtue","strong"],en:"health — a strong body and peaceful days",zh:"健康——康泰安宁"},
+{k:["success","achieve","成功","成就"],chars:"达通畅荣昌盛兴",v:["bright","strong"],en:"success — roads opening, work flourishing",zh:"成功——通达兴盛"},
+{k:["ambition","志向","抱负"],chars:"志向梦远鹏翔",v:["strong","free"],en:"ambition — the great roc rising ninety thousand li",zh:"志向——鹏程万里"}
+];
+
+// imagery words in a line -> english evocation
+const IMAGERY=[["月","moonlight"],["星","stars"],["云","drifting clouds"],["风","wind"],["雨","rain"],["雪","snow"],["江","a great river"],["河","a river"],["海","the sea"],["湖","a still lake"],["山","mountains"],["松","pines"],["竹","bamboo"],["梅","plum blossom"],["兰","orchids"],["菊","chrysanthemums"],["荷","lotus"],["莲","lotus"],["花","flowers"],["柳","willows"],["枫","maple leaves"],["春","spring"],["秋","autumn"],["晨","dawn"],["夜","night"],["梦","a dream"],["酒","wine"],["琴","a qin zither"],["剑","a sword"],["鹤","cranes"],["雁","wild geese"],["燕","swallows"],["蝶","butterflies"],["萤","fireflies"],["龙","a dragon"],["凤","a phoenix"],["玉","jade"],["舟","a small boat"],["帆","sails"],["桥","a bridge"],["楼","a high tower"],["城","an old city"],["乡","home"],["故","old memories"],["思","longing"],["泪","tears"],["笑","laughter"],["歌","song"],["舞","dance"],["香","fragrance"],["清","clarity"],["明","brightness"],["远","distance"],["归","returning home"],["游","wandering"],["飞","flight"],["落","falling petals"],["寒","cold air"],["暖","warmth"],["凉","coolness"],["深","depth"],["高","height"],["长","endlessness"],["空","emptiness and sky"],["静","stillness"],["幽","seclusion"],["孤","solitude"],["闲","leisure"]];
+
+// hand translations for famous lines
+const LINE_EN={
+"青青子衿":"Green, green is your collar — I long for you (Book of Poetry)",
+"悠悠我心":"Long, long is my heart's longing",
+"窈窕淑女":"A graceful, virtuous lady",
+"君子好逑":"A fine match for a gentleman",
+"清泉石上流":"A clear spring flows over the stones",
+"直挂云帆济沧海":"Hoist the cloud-white sail and cross the vast sea",
+"白露为霜":"White dew turns to frost",
+"心有灵犀一点通":"Hearts in tune need no words — a meeting of minds",
+"似曾相识燕归来":"The swallows return, as if we had met before",
+"关关雎鸠":"Guan-guan cry the ospreys on the river isle",
+"桃之夭夭":"The peach tree is young and radiant",
+"灼灼其华":"Its blossoms blaze bright",
+"执子之手":"Holding your hand, growing old together",
+"与子偕老":"Holding your hand, growing old together",
+"路漫漫其修远兮":"The road ahead is long and far",
+"吾将上下而求索":"I will search high and low",
+"海上生明月":"The bright moon rises over the sea",
+"天涯共此时":"At the ends of the earth, we share this moment",
+"举头望明月":"I raise my head and gaze at the bright moon",
+"低头思故乡":"I lower my head and think of home",
+"春眠不觉晓":"Sleeping in spring, unaware of dawn",
+"大漠孤烟直":"In the vast desert, a lone smoke rises straight",
+"长河落日圆":"Over the long river, the setting sun is round",
+"明月松间照":"Bright moonlight shines through the pines",
+"采菊东篱下":"Picking chrysanthemums by the eastern fence",
+"悠然见南山":"At ease, I see the southern mountain",
+"会当凌绝顶":"One day I shall stand on the very summit",
+"一览众山小":"And all other mountains will look small",
+"海内存知己":"A true friend within the four seas",
+"天涯若比邻":"The ends of the earth feel like next door",
+"但愿人长久":"May we live long, though far apart",
+"千里共婵娟":"Sharing the same moon across a thousand li",
+"天生我材必有用":"Heaven gave me talents; they must have their use",
+"长风破浪会有时":"A time will come to ride the long wind and break the waves",
+"呦呦鹿鸣":"Yo-yo cry the deer, feeding on wild apples",
+"食野之苹":"Yo-yo cry the deer, feeding on wild apples",
+"蒹葭苍苍":"The reeds are green and lush",
+"所谓伊人":"The one I long for is on the other shore",
+"在水一方":"The one I long for is on the other shore",
+"山有木兮木有枝":"The mountain has trees, the trees have branches",
+"心悦君兮君不知":"My heart delights in you, yet you do not know",
+"曾经沧海难为水":"Having seen the vast sea, no other water compares",
+"春蚕到死丝方尽":"The spring silkworm spins until death",
+"无可奈何花落去":"Helpless, I watch the flowers fall",
+"山重水复疑无路":"Mountains and rivers block the way — no road in sight",
+"柳暗花明又一村":"Then willows shade, flowers brighten: another village!"
+};
+
+// Knowledge cards: en + zh (other languages show English)
+const KNOWLEDGE=[
+{t:["Where surnames come from","姓氏的起源"],
+ en:"Chinese family names are among the oldest in the world. In antiquity, 姓 (xìng) marked bloodline — many early ones carry the 女 (woman) radical, like 姜, 姬, 姚 — while 氏 (shì) marked a branch, a place, or an office. Over time the two merged. The classic list, the Hundred Family Surnames (百家姓), was compiled in the Song dynasty (960–1279) as a children's primer; it actually lists over 400 names, beginning 赵钱孙李. Today 王, 李, 张, 刘 and 陈 are the most common — each shared by tens of millions of people.",
+ zh:"中国姓氏是世界上最古老的姓氏之一。古代「姓」表血缘——姜、姬、姚等早期姓氏多带女字旁；「氏」表分支、封地或官职，后来两者合一。经典的《百家姓》编于宋代，本是儿童启蒙读物，实际收录四百多个姓，开头是「赵钱孙李」。如今王、李、张、刘、陈是最常见的五大姓，每个都有几千万人使用。",
+ eg:["赵钱孙李 · 周吴郑王 — the opening of the Hundred Family Surnames","「赵钱孙李，周吴郑王」——《百家姓》开篇"]},
+{t:["“Boys from Chu Ci, girls from the Book of Poetry”","男楚辞，女诗经"],
+ en:"A beloved folk saying guides naming: “For a boy, choose from the Songs of Chu; for a girl, from the Book of Poetry” (男楚辞，女诗经) — sometimes extended with “for letters, the Analects; for martial spirit, the Book of Changes” (文论语，武周易). The idea: Chu Ci is soaring and romantic, full of fragrant herbs and cosmic journeys; the Book of Poetry is gentle and lyrical. It is a tradition of taste, not a rule — this site lets everyone draw from all of them.",
+ zh:"民间有句取名口诀：「男楚辞，女诗经」，还有下半句「文论语，武周易」。意思是：男孩名字取自《楚辞》，浪漫高远、香草美人；女孩名字取自《诗经》，温婉抒情。这是审美传统，不是硬规矩——本站让所有人都能从全部经典里选。",
+ eg:["屈原《离骚》：名余曰正则兮，字余曰灵均 — Qu Yuan even records his own naming in verse","屈原《离骚》自述取名：「名余曰正则兮，字余曰灵均」"]},
+{t:["Courtesy names and art names","字与号"],
+ en:"For most of history, an educated Chinese person had several names: the given name (名) from parents, a courtesy name (字) taken at adulthood — used by peers as a mark of respect — and often an art name (号), a poetic alias for one's studio or persona. The great Tang poet Li Bai (李白) had courtesy name Taibai (太白, “Great White” — the morning star) and called himself the Hermit of Green Lotus (青莲居士). Writers still choose pen names this way today.",
+ zh:"历史上，读书人通常有好几个名字：父母取的「名」、成年后取的「字」（同辈以字相称以示敬重），还有自取的「号」——书斋或人格的诗意别名。李白字太白（启明星），号青莲居士。今天作家取笔名，仍是这一传统的延续。",
+ eg:["李白 · 字太白 · 号青莲居士 — Li Bai, courtesy name Taibai, art name Hermit of Green Lotus","李白，字太白，号青莲居士"]},
+{t:["The name taboo: 避讳","避讳：不能直呼的名字"],
+ en:"For centuries it was forbidden to write or speak the given names of emperors and one's own ancestors — a custom called 避讳 (bìhuì, “avoiding the taboo”). People substituted similar characters, dropped strokes, or renamed places. A famous result: the bodhisattva Avalokiteśvara was 观世音 (Guānshìyīn), but because 唐太宗 (Emperor Taizong of Tang) was named 李世民 (Lǐ Shìmín), the 世 was dropped — hence today's 观音 (Guānyīn). The custom faded after the Qing dynasty.",
+ zh:"几千年来，直呼皇帝和祖先的名字是禁忌，称为「避讳」。人们用近义字替代、缺笔或改地名。一个著名结果：观世音菩萨原名「观世音」，因唐太宗名李世民，避「世」字，成了今天的「观音」。这一习俗在清代以后逐渐消失。",
+ eg:["观世音 → 观音 — one character removed for an emperor's name","观世音 → 观音，为避唐太宗李世民之讳"]},
+{t:["Five elements and the birth chart","五行八字取名"],
+ en:"Many families still consult the Five Elements (五行: wood, fire, earth, metal, water) and the “eight characters” (八字) of a child's birth date and hour, believing a name can balance what the chart lacks — a child short of water might receive characters with the water radical (氵), like 涵 or 泽. Whether or not one believes, it shows how seriously a name's characters are weighed: sound, meaning, strokes, and cosmic balance all at once. We present it as cultural heritage, not science.",
+ zh:"许多家庭仍会参考五行（木火土金水）和出生时辰的「八字」，相信名字可以补足命局所缺——缺水就用带三点水的字，如涵、泽。信与不信另说，它说明中国人对名字用字的讲究：读音、寓意、笔画、五行平衡，样样都要掂量。本站将其作为文化传统介绍，不作科学宣称。",
+ eg:["缺水 → 涵 · 泽 · 润 (water-radical characters)","八字缺水 → 涵、泽、润等带水字旁的字"]},
+{t:["Famous names from poetry","名人名字出处"],
+ en:"Nobel laureate Tu Youyou (屠呦呦) is named from the Book of Poetry: “Yo-yo cry the deer, feeding on wild apples” (呦呦鹿鸣，食野之苹) — fitting, as her artemisinin came from a plant. Writer Bing Xin (冰心, “Ice Heart”) took her pen name from Wang Changling's line “a heart of ice in a jade vessel” (一片冰心在玉壶). Mo Yan (莫言, “Do Not Speak”) chose a pen name meaning silence — and won the Nobel Prize in Literature with it.",
+ zh:"诺贝尔奖得主屠呦呦，名字出自《诗经·小雅·鹿鸣》：「呦呦鹿鸣，食野之苹」——而她的青蒿素正来自植物。作家冰心的笔名取自王昌龄「一片冰心在玉壶」。莫言的笔名意为「不要说话」，他却以此名获得了诺贝尔文学奖。",
+ eg:["屠呦呦 ← 呦呦鹿鸣，食野之苹 (Book of Poetry)","屠呦呦 ←「呦呦鹿鸣，食野之苹」"]},
+{t:["How a Chinese name is built","中文名的结构"],
+ en:"A Chinese name puts the family name first, then a given name of one or two characters: 王小明 is Wáng Xiǎomíng — Wang is the surname. Parents weigh three things: meaning (each character is a word), sound (tones should flow, and avoid unlucky homophones), and writing (balanced strokes, not too rare to type or read). A good name is a miniature poem: two characters, a whole wish for a life.",
+ zh:"中文名姓在前、名在后，名通常一到两个字：王小明，王是姓。父母取名掂量三件事：寓意（每个字都有含义）、读音（声调顺口、避开不吉谐音）、书写（笔画匀称、不太生僻）。好名字是一首微型诗：两个字，装下一生的祝愿。",
+ eg:["王 小 明 = Wáng (surname) + Xiǎomíng (“little brightness”)","王小明 = 姓王 + 名小明（小小的光明）"]},
+{t:["Foreigners with Chinese names","外国人的中文名"],
+ en:"You are in famous company. Matteo Ricci (1552–1610), the Italian Jesuit who brought Western astronomy to Ming China, became 利玛窦 (Lì Mǎdòu) — a sound-alike that also reads gracefully. Joseph Needham, the British historian of Chinese science, was 李约瑟 (Lǐ Yuēsè). American sinologist John King Fairbank chose 费正清 (Fèi Zhèngqīng, “upright and clear”). The best foreign Chinese names do both jobs: echo your original name, and mean something worth carrying.",
+ zh:"你并不孤单。把西方天文学带入明朝的意大利传教士 Matteo Ricci，中文名利玛窦——音近又雅致。英国科学史家 Joseph Needham 是李约瑟。美国汉学家 John King Fairbank 取名费正清，寓意正直清廉。最好的外国人中文名兼顾两件事：读音呼应原名，寓意值得一生携带。",
+ eg:["Matteo Ricci → 利玛窦 Lì Mǎdòu · Joseph Needham → 李约瑟 Lǐ Yuēsè","Matteo Ricci → 利玛窦 · Joseph Needham → 李约瑟"]}
+];
+
+// ---------- state ----------
+let lang = localStorage.getItem('vvkc-lang') || ((navigator.language||'en').slice(0,2));
+if(!I18N[lang]) lang='en';
+let pool=[], shown=0, lastQuery='';
+const $=id=>document.getElementById(id);
+const t=()=>I18N[lang];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
+
+function applyLang(){
+  document.documentElement.lang = lang==='zh'?'zh-CN':lang;
+  document.querySelectorAll('[data-i]').forEach(el=>{const k=el.dataset.i; if(t()[k]) el.textContent=t()[k]});
+  $('langs').innerHTML = LANGS.map(([c,n])=>`<button data-lang="${c}" class="${c===lang?'on':''}">${n}</button>`).join('');
+  $('langs').querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem('vvkc-lang',lang);applyLang();renderKnowledge();if(pool.length)renderBatch(false)});
+  // source options
+  const sel=$('inSource'), cur=sel.value;
+  sel.innerHTML=`<option value="">${esc(t().srcAny)}</option>`+Object.entries(DATA.collections).map(([id,[zh,en]])=>`<option value="${id}">${lang==='zh'?zh:en+' '+zh}</option>`).join('');
+  sel.value=cur;
+  $('meaningChips').innerHTML=t().chips.map(c=>`<button type="button">${esc(c)}</button>`).join('');
+  $('meaningChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('inMeaning').value=b.textContent;generate()});
+  $('statNames').textContent = DATA.names.length.toLocaleString()+'+';
+}
+function renderKnowledge(){
+  const li = lang==='zh'?1:0;
+  $('kgrid').innerHTML = KNOWLEDGE.map(k=>`<article class="kcard"><h3>${esc(k.t[li])}<span class="zh">${esc(k.t[1-li])}</span></h3><p>${esc(li?k.zh:k.en)}</p><div class="eg">${esc(k.eg[li])}</div></article>`).join('');
+}
+
+// ---------- phonetics ----------
+function stripTone(py){return py.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ü/g,'u')}
+function enSyllables(name){
+  let s=name.toLowerCase().replace(/[^a-z]/g,'');
+  if(!s) return [];
+  s=s.replace(/ph/g,'f').replace(/th/g,'s').replace(/ch/g,'q').replace(/sh/g,'x').replace(/ck/g,'k').replace(/qu/g,'kw').replace(/x/g,'ks');
+  const parts=s.match(/[^aeiouy]*[aeiouy]+(?:[^aeiouy](?![aeiouy]))?/g)||[s];
+  return parts.map(p=>{
+    const m=p.match(/^([^aeiouy]*)([aeiouy]+)(.*)$/); if(!m) return {on:'',v:'a'};
+    let on=m[1].slice(-1)||'';
+    const onMap={c:'k',j:'j',r:'r',v:'w',z:'z',y:'y',w:'w',g:'g',b:'b',d:'d',f:'f',h:'h',k:'k',l:'l',m:'m',n:'n',p:'p',s:'s',t:'t',q:'q',x:'x'};
+    let v=m[2][0]; if(m[2].startsWith('ea')||m[2].startsWith('ee'))v='i'; if(m[2].startsWith('oo'))v='u'; if(m[2].startsWith('ai')||m[2].startsWith('ay'))v='ai'; if(m[2].startsWith('ow')||m[2].startsWith('ou'))v='ou';
+    return {on:onMap[on]||on, v};
+  });
+}
+function pyParts(py){ // "lóng yuè" -> [{on:'l',fin:'ong'}]
+  return stripTone(py).split(' ').map(s=>{
+    const m=s.match(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?(.*)$/);
+    return {on:m[1]||'', fin:m[2]||''};
+  });
+}
+function syllScore(en, py){
+  let sc=0;
+  const onEq={q:['q','ch','j'],x:['x','sh','s'],j:['j','zh','q'],r:['r','l'],w:['w',''],y:['y',''],s:['s','x','sh'],k:['k','g'],g:['g','k'],b:['b','p'],p:['p','b'],d:['d','t'],t:['t','d'],z:['z','zh','c'],f:['f'],h:['h'],l:['l','r'],m:['m'],n:['n']};
+  if(en.on===''&&py.on==='')sc+=2; else if((onEq[en.on]||[en.on]).includes(py.on))sc+=3; else if(en.on&&py.on)sc-=1;
+  const fin=py.fin;
+  const vMap={a:['a','an','ang','ai','ao'],e:['e','ei','en','eng','ie'],i:['i','in','ing','ie','ia','ian','iang','iao','iu'],o:['o','ou','ong','uo'],u:['u','un','ui','uo','uan','uang'],ai:['ai','ei','a'],ou:['ou','ao','o'],y:['i','in','ing']};
+  if((vMap[en.v]||[]).includes(fin))sc+=3; else if(fin.startsWith(en.v))sc+=1.5;
+  return sc;
+}
+
+// common given names -> pinyin syllables they are usually rendered with
+const COMMON_NAMES={michael:['mai','ke'],mike:['mai','ke'],sofia:['suo','fei','ya'],sophia:['suo','fei','ya'],emma:['ai','ma'],james:['zhan','mu','si'],olivia:['ao','li','wei','ya'],liam:['li','an'],ava:['ai','wa'],noah:['nuo','a'],mia:['mi','ya'],lucas:['lu','ka','si'],amelia:['a','mei','li','ya'],ethan:['yi','sen'],isabella:['yi','sha','bei','la'],benjamin:['ben','jie','ming'],charlotte:['xia','luo','te'],henry:['heng','li'],evelyn:['yi','fu','lin'],alexander:['ya','li','shan','da'],alex:['ya','li','ke','si'],daniel:['dan','ni','er'],ella:['ai','la'],matthew:['ma','xiu'],scarlett:['si','jia','li'],joseph:['yue','se','fu'],grace:['ge','lei','si'],david:['da','wei'],chloe:['ke','luo','yi'],samuel:['sa','mu','er'],victoria:['wei','duo','li','ya'],andrew:['an','de','lu'],lily:['li','li'],joshua:['yue','shu','ya'],aria:['a','li','ya'],ryan:['rui','en'],nora:['nuo','la'],adam:['ya','dang'],hannah:['han','na'],luke:['lu','jia'],zoe:['zuo','yi'],jack:['jie','ke'],ruby:['lu','bi'],leo:['li','ou'],ivy:['ai','wei'],max:['mai','ke','si'],anna:['an','na'],tom:['tang','mu'],thomas:['tuo','ma','si'],sarah:['sha','la'],sara:['sha','la'],john:['yue','han'],mary:['ma','li'],robert:['luo','bo','te'],jennifer:['zhen','ni','fu'],william:['wei','lian'],elizabeth:['yi','li','sha','bai'],richard:['li','cha','de'],susan:['su','shan'],jessica:['jie','xi','ka'],charles:['cha','er','si'],karen:['kai','lun'],kevin:['kai','wen'],lisa:['li','sha'],brian:['bu','lai','en'],nancy:['nan','xi'],george:['qiao','zhi'],betty:['bei','di'],edward:['ai','de','hua'],helen:['hai','lun'],frank:['fu','lan','ke'],sandra:['sang','de','la'],pierre:['pi','ai','er'],hans:['han','si'],carlos:['ka','luo','si'],maria:['ma','li','ya'],yuki:['you','ji'],kenji:['jian','er'],ivan:['yi','wan'],olga:['ao','er','jia'],ahmed:['ai','ha','mai','de'],fatima:['fa','ti','ma'],priya:['pu','li','ya'],arjun:['a','jun'],wei:['wei'],anna:['an','na'],peter:['bi','de'],paul:['bao','luo'],mark:['ma','ke'],julia:['zhu','li','ya'],laura:['lao','la'],martin:['ma','ding'],simon:['xi','meng'],lucy:['lu','xi'],rose:['luo','si'],alice:['ai','li','si'],emily:['ai','mi','li'],jack:['jie','ke'],oliver:['ao','li','fu'],harry:['ha','li'],george:['qiao','zhi'],amelia:['a','mei','li','ya'],isla:['ai','la'],freya:['fu','rui','ya'],arthur:['ya','se'],theo:['xi','ao'],oscar:['ao','si','ka'],hugo:['yu','guo'],louis:['lu','yi'],felix:['fei','li','ke','si'],clara:['ke','la','ra'],emma:['ai','ma'],leon:['li','ang'],jonas:['yue','na','si'],finn:['fen'],milan:['mi','lan'],mateo:['ma','te','ao'],santiago:['sheng','di','ya','ge'],valentina:['wa','lun','ding','na'],camila:['ka','mi','la'],diego:['die','ge'],lucia:['lu','xi','ya'],hiroshi:['bo'],ken:['jian'],sakura:['ying'],mei:['mei'],ling:['ling']};
+function pySyllSim(a,b){ // toneless pinyin syllables
+  if(a===b)return 6;
+  const pa=pyParts(a)[0],pb=pyParts(b)[0];let sc=0;
+  const onEq={zh:['zh','z','j'],ch:['ch','c','q'],sh:['sh','s','x'],j:['j','zh','q'],q:['q','ch','j'],x:['x','sh','s'],z:['z','zh','c'],c:['c','ch','z'],s:['s','sh','x'],r:['r','l'],l:['l','r'],n:['n','l'],b:['b','p'],p:['p','b'],d:['d','t'],t:['t','d'],g:['g','k'],k:['k','g'],f:['f','h'],h:['h','f'],m:['m'],w:['w',''],y:['y','']};
+  if(pa.on===pb.on)sc+=3;else if((onEq[pa.on]||[]).includes(pb.on))sc+=1.8;
+  if(pa.fin===pb.fin)sc+=3;else if(pa.fin[0]===pb.fin[0])sc+=1.2;else if(pa.fin.slice(-1)===pb.fin.slice(-1))sc+=0.6;
+  return sc;
+}
+
+function phoneticScore(enName, py){
+  const key=enName.toLowerCase().replace(/[^a-z]/g,'');
+  const ps0=stripTone(py).split(' ');
+  if(COMMON_NAMES[key]){
+    const target=COMMON_NAMES[key];let best=-99;
+    for(let off=0;off<target.length;off++){
+      let sc=0,n=0;
+      for(let i=0;i<ps0.length&&off+i<target.length;i++){sc+=pySyllSim(target[off+i],ps0[i]);n++}
+      if(n)best=Math.max(best,sc/n-off*1.6-Math.abs(target.length-ps0.length)*0.3);
+    }
+    return best;
+  }
+  const es=enSyllables(enName); if(!es.length)return 0;
+  const ps=pyParts(py);
+  // align last syllables (given name usually echoes the whole or tail)
+  let best=-99;
+  for(let off=0;off<es.length;off++){
+    let sc=0,n=0;
+    for(let i=0;i<ps.length&&off+i<es.length;i++){sc+=syllScore(es[off+i],ps[i]);n++}
+    if(n)best=Math.max(best,sc/n - off*1.2 - Math.abs(es.length-ps.length)*0.4);
+  }
+  return best;
+}
+
+// ---------- meaning matching ----------
+function matchConcepts(text){
+  const q=text.toLowerCase().trim(); if(!q)return[];
+  return CONCEPTS.filter(c=>c.k.some(k=>q.includes(k.toLowerCase())||k.toLowerCase().includes(q)));
+}
+
+// ---------- generation ----------
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pickSurname(enName, mode, givenPy){
+  if(mode==='none')return null;
+  if(mode==='sound'&&enName){
+    const es=enSyllables(enName);
+    let best=null,bs=-99;
+    for(const s of SURNAMES){const sc=syllScore(es[0],pyParts(s[1].toLowerCase())[0]);if(sc>bs){bs=sc;best=s}}
+    return best;
+  }
+  // auto: elegant surnames, avoid tone clash with given name first syllable tone
+  const nice=SURNAMES.filter(s=>['林','苏','沈','顾','江','陆','白','叶','夏','萧','程','谢','韩','唐','宋','梁','罗','高','何','郭','傅','曾','彭','吕','卢','蔡','贾','魏','薛','姚','谭','熊','金','孔','康','秦','史','侯','孟','龙','万','雷','钱','汤','黎','易','常','莫','贺','文','方','石','田','任','姜','范','钟','汪','杜','戴'].includes(s[0]));
+  return nice[Math.floor(Math.random()*nice.length)];
+}
+function generate(){
+  const en=$('inEn').value.trim(), meaning=$('inMeaning').value.trim();
+  const gender=$('inGender').value, source=$('inSource').value, vibe=$('inVibe').value;
+  const concepts=matchConcepts(meaning);
+  let list=DATA.names.filter(e=>{
+    if(source&&e[5]!==source)return false;
+    if(gender!=='n'&&e[6]!==gender&&e[6]!=='n')return false;
+    if(vibe&&!e[7].split(',').includes(vibe))return false;
+    return true;
+  });
+  const scored=list.map(e=>{
+    let sc=Math.random()*2;
+    if(en)sc+=phoneticScore(en,e[1])*2.2;
+    for(const c of concepts){
+      for(const ch of e[0])if(c.chars.includes(ch))sc+=6;
+      for(const v of e[7].split(','))if(c.v.includes(v))sc+=1.2;
+      for(const ch of c.chars)if(e[2].includes(ch))sc+=0.35;
+    }
+    if(gender!=='n'&&e[6]===gender)sc+=1.5;
+    return [sc,e];
+  }).sort((a,b)=>b[0]-a[0]);
+  // take top slice then shuffle for variety, keep best phonetic/meaning hits prominent
+  const top=scored.slice(0, en||concepts.length?60:400).map(x=>x[1]);
+  pool=shuffle(top.slice(6)).concat(top.slice(0,6)).reverse();
+  // simpler: first 6 = mix of top hits + random from top
+  const head=shuffle(scored.slice(0,24).map(x=>x[1])).slice(0,6);
+  const rest=shuffle(scored.slice(24,300).map(x=>x[1]));
+  pool=head.concat(rest);
+  shown=0;
+  renderBatch(true);
+  $('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function glossOf(ch){const g=DATA.chars[ch];return g?(lang==='zh'?g[1]:g[0]):''}
+function meaningText(e, concepts){
+  const [name,py,line,title,author,cid]=e;
+  const g1=glossOf(name[0]),g2=glossOf(name[1]);
+  let s='';
+  if(lang==='zh')s=`<b>${name[0]}</b>：${g1}；<b>${name[1]}</b>：${g2}。`;
+  else s=`<b>${name[0]}</b> means “${esc(g1)}”; <b>${name[1]}</b> means “${esc(g2)}”.`;
+  for(const c of concepts){
+    if([...name].some(ch=>c.chars.includes(ch))||e[7].split(',').some(v=>c.v.includes(v))){
+      s+= lang==='zh'?` 这个名字表达了你想要的<b>${esc(c.zh)}</b>。`:` ${esc(t().expresses)} <b>${esc(c.en)}</b>.`;
+      break;
+    }
+  }
+  const le=LINE_EN[line];
+  if(le&&lang!=='zh')s+=` <i>“${esc(le)}”</i>`;
+  else{
+    const imgs=IMAGERY.filter(([ch])=>line.includes(ch)).map(([,en])=>en);
+    const uniq=[...new Set(imgs)].slice(0,3);
+    if(uniq.length&&lang!=='zh')s+=` ${esc(t().lineMeans)} ${esc(uniq.join(', '))}.`;
+  }
+  return s;
+}
+function favs(){try{return JSON.parse(localStorage.getItem('vvkc-favs')||'[]')}catch{return[]}}
+function isFav(key){return favs().some(f=>f.key===key)}
+function renderBatch(reset){
+  const en=$('inEn').value.trim(), meaning=$('inMeaning').value.trim();
+  const concepts=matchConcepts(meaning), surMode=$('inSurname').value;
+  const batch=pool.slice(shown,shown+6); shown+=batch.length;
+  const batchSur=pickSurname(en,surMode,'');
+  const html=batch.map((e,idx)=>{
+    const [name,py,line,title,author,cid,gender,vibes]=e;
+    const sur=batchSur;
+    const full=sur?sur[0]+name:name;
+    const fullPy=sur?sur[1]+' '+py.split(' ').map((s,i)=>i===0?s[0].toUpperCase()+s.slice(1):s).join(''):py.split(' ').map((s,i)=>i===0?s[0].toUpperCase()+s.slice(1):s).join('');
+    const coll=DATA.collections[cid]||[cid,cid];
+    const key=full+'|'+line;
+    const phon=en?phoneticScore(en,py):0;
+    return `<article class="card" style="animation-delay:${idx*0.06}s" data-key="${esc(key)}" data-full="${esc(full)}" data-py="${esc(fullPy)}" data-line="${esc(line)}" data-src="${esc(coll[0]+'《'+title+'》'+(author?' · '+author:''))}" data-name="${esc(name)}">
+      <div class="fullname">${esc(full)}</div>
+      <div class="pinyin">${esc(fullPy)}</div>
+      ${sur?`<div class="surname-note">${esc(t().surnameIs)} <b>${esc(sur[0])} ${esc(sur[1])}</b> — ${esc(lang==='zh'?'':sur[2])} · ${esc(t().givenIs)} ${esc(name)}</div>`:''}
+      <div class="line">「${esc(line)}」</div>
+      <div class="source">${esc(t().from)} ${esc(lang==='zh'?coll[0]:coll[1]+' '+coll[0])}《${esc(title)}》${author?' · '+esc(author):''}</div>
+      <p class="meaning">${meaningText(e,concepts)}</p>
+      <div class="tags">${vibes.split(',').map(v=>`<span>${esc(v)}</span>`).join('')}${en&&phon>2?`<span>♪ ${esc(t().soundLike)} ${esc(en)}</span>`:''}</div>
+      <div class="actions">
+        <button data-act="speak">🔊 ${esc(t().listen)}</button>
+        <button data-act="fav" class="${isFav(key)?'fav-on':''}">♥ ${esc(isFav(key)?t().saved:t().save)}</button>
+        <button data-act="copy">⧉ ${esc(t().copy)}</button>
+        <button data-act="card">🖼 ${esc(t().card)}</button>
+      </div>
+    </article>`;
+  }).join('');
+  if(reset)$('results').innerHTML=html; else $('results').insertAdjacentHTML('beforeend',html);
+  $('btnMore').style.display=shown<pool.length?'block':'none';
+  bindCards();
+}
+function bindCards(){
+  document.querySelectorAll('.card .actions button').forEach(b=>{
+    b.onclick=()=>{
+      const card=b.closest('.card'), act=b.dataset.act;
+      const full=card.dataset.full, py=card.dataset.py, line=card.dataset.line, src=card.dataset.src, key=card.dataset.key;
+      if(act==='speak')speak(full+'。'+line);
+      if(act==='copy'){navigator.clipboard&&navigator.clipboard.writeText(`${full} (${py}) — 「${line}」 ${src} · vvkc.com`);toast(t().copied)}
+      if(act==='fav'){
+        let f=favs();
+        if(isFav(key)){f=f.filter(x=>x.key!==key);b.classList.remove('fav-on');b.innerHTML='♥ '+esc(t().save)}
+        else{f.push({key,full,py,line,src});b.classList.add('fav-on');b.innerHTML='♥ '+esc(t().saved)}
+        localStorage.setItem('vvkc-favs',JSON.stringify(f));
+      }
+      if(act==='card')makeCard(full,py,line,src);
+    };
+  });
+}
+function speak(text){
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='zh-CN';u.rate=0.82;
+    const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith('zh'));
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function makeCard(full,py,line,src){
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;
+  const x=c.getContext('2d');
+  x.fillStyle='#f7f1e3';x.fillRect(0,0,1080,1350);
+  const grad=x.createRadialGradient(200,120,50,200,120,700);grad.addColorStop(0,'rgba(185,138,60,.25)');grad.addColorStop(1,'rgba(185,138,60,0)');
+  x.fillStyle=grad;x.fillRect(0,0,1080,1350);
+  x.strokeStyle='#ddd0b4';x.lineWidth=3;x.strokeRect(46,46,988,1258);
+  // seal
+  x.save();x.translate(880,180);x.rotate(-0.05);x.fillStyle='#b03a2e';
+  x.beginPath();x.roundRect(-62,-62,124,124,16);x.fill();
+  x.fillStyle='#fff8ec';x.font='72px "Songti SC","SimSun",serif';x.textAlign='center';x.textBaseline='middle';x.fillText('名',0,4);x.restore();
+  x.fillStyle='#7a6f5f';x.font='30px Georgia,serif';x.textAlign='center';
+  x.fillText('M Y   C H I N E S E   N A M E',540,190);
+  x.fillStyle='#2b2620';x.font='190px "Songti SC","STSong","SimSun",serif';
+  x.fillText(full.split('').join(' '),540,470);
+  x.fillStyle='#b03a2e';x.font='italic 58px Georgia,serif';x.fillText(py,540,590);
+  x.strokeStyle='#b98a3c';x.lineWidth=2;x.beginPath();x.moveTo(390,670);x.lineTo(690,670);x.stroke();
+  x.fillStyle='#2b2620';x.font='52px "Songti SC","SimSun",serif';
+  const lineTxt='「'+line+'」';
+  x.fillText(lineTxt,540,790,920);
+  x.fillStyle='#7a6f5f';x.font='34px Georgia,"Songti SC",serif';
+  x.fillText(src,540,870,920);
+  x.font='30px Georgia,serif';x.fillText('from 389,355 classical poems · vvkc.com',540,1180);
+  x.font='26px Georgia,serif';x.fillText('诗词取名 · Get your Chinese name from classical poetry',540,1230);
+  const a=document.createElement('a');
+  a.download='chinese-name-'+py.replace(/[^a-zA-Z]+/g,'-')+'.png';
+  a.href=c.toDataURL('image/png');a.click();
+  toast(t().card+' ✓');
+}
+$('btnGo').onclick=generate;
+$('btnMore').onclick=()=>renderBatch(false);
+$('btnFavs').onclick=()=>{
+  const f=favs();
+  if(!f.length){toast(t().noFav);return}
+  $('results').innerHTML=f.map((x,idx)=>`<article class="card" style="animation-delay:${idx*0.05}s" data-key="${esc(x.key)}" data-full="${esc(x.full)}" data-py="${esc(x.py)}" data-line="${esc(x.line)}" data-src="${esc(x.src)}">
+    <div class="fullname">${esc(x.full)}</div><div class="pinyin">${esc(x.py)}</div>
+    <div class="line">「${esc(x.line)}」</div><div class="source">${esc(x.src)}</div>
+    <div class="actions"><button data-act="speak">🔊 ${esc(t().listen)}</button><button data-act="fav" class="fav-on">♥ ${esc(t().saved)}</button><button data-act="copy">⧉ ${esc(t().copy)}</button><button data-act="card">🖼 ${esc(t().card)}</button></div>
+  </article>`).join('');
+  $('btnMore').style.display='none';bindCards();
+  $('results').scrollIntoView({behavior:'smooth'});
+};
+['inEn','inMeaning'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')generate()}));
+if(window.speechSynthesis)speechSynthesis.getVoices();
+applyLang();renderKnowledge();generate();
+</script>
+</body>
+</html>
