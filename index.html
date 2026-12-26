@@ -459,14 +459,14 @@ function renderBatch(reset){
   const batch=pool.slice(shown,shown+6); shown+=batch.length;
   const batchSur=pickSurname(en,surMode,'');
   const html=batch.map((e,idx)=>{
-    const [name,py,line,title,author,cid,gender,vibes]=e;
+    const [name,py,line,title,author,cid,gender,vibes,excerpt]=e;
     const sur=batchSur;
     const full=sur?sur[0]+name:name;
     const fullPy=sur?sur[1]+' '+py.split(' ').map((s,i)=>i===0?s[0].toUpperCase()+s.slice(1):s).join(''):py.split(' ').map((s,i)=>i===0?s[0].toUpperCase()+s.slice(1):s).join('');
     const coll=DATA.collections[cid]||[cid,cid];
     const key=full+'|'+line;
     const phon=en?phoneticScore(en,py):0;
-    return `<article class="card" style="animation-delay:${idx*0.06}s" data-key="${esc(key)}" data-full="${esc(full)}" data-py="${esc(fullPy)}" data-line="${esc(line)}" data-src="${esc(coll[0]+'《'+title+'》'+(author?' · '+author:''))}" data-srcen="${esc(coll[1]+' · '+title+(author?' · '+author:''))}" data-name="${esc(name)}" data-givenpy="${esc(py)}" data-vibes="${esc(vibes)}" data-sur="${esc(sur?sur[0]:'')}" data-surpy="${esc(sur?sur[1]:'')}" data-surgloss="${esc(sur?sur[2]:'')}">
+    return `<article class="card" style="animation-delay:${idx*0.06}s" data-key="${esc(key)}" data-full="${esc(full)}" data-py="${esc(fullPy)}" data-line="${esc(line)}" data-src="${esc(coll[0]+'《'+title+'》'+(author?' · '+author:''))}" data-srcen="${esc(coll[1]+' · '+title+(author?' · '+author:''))}" data-name="${esc(name)}" data-givenpy="${esc(py)}" data-vibes="${esc(vibes)}" data-sur="${esc(sur?sur[0]:'')}" data-surpy="${esc(sur?sur[1]:'')}" data-surgloss="${esc(sur?sur[2]:'')}" data-excerpt="${esc(excerpt||'')}" data-cid="${esc(cid)}">
       <div class="fullname">${esc(full)}</div>
       <div class="pinyin">${esc(fullPy)}</div>
       ${sur?`<div class="surname-note">${esc(t().surnameIs)} <b>${esc(sur[0])} ${esc(sur[1])}</b> — ${esc(lang==='zh'?'':sur[2])} · ${esc(t().givenIs)} ${esc(name)}</div>`:''}
@@ -496,7 +496,7 @@ function bindCards(){
       if(act==='fav'){
         let f=favs();
         if(isFav(key)){f=f.filter(x=>x.key!==key);b.classList.remove('fav-on');b.innerHTML='♥ '+esc(t().save)}
-        else{f.push({key,full,py,line,src,srcen:card.dataset.srcen||'',name:card.dataset.name||'',givenpy:card.dataset.givenpy||'',vibes:card.dataset.vibes||'',sur:card.dataset.sur||'',surpy:card.dataset.surpy||'',surgloss:card.dataset.surgloss||''});b.classList.add('fav-on');b.innerHTML='♥ '+esc(t().saved)}
+        else{f.push({key,full,py,line,src,srcen:card.dataset.srcen||'',name:card.dataset.name||'',givenpy:card.dataset.givenpy||'',vibes:card.dataset.vibes||'',sur:card.dataset.sur||'',surpy:card.dataset.surpy||'',surgloss:card.dataset.surgloss||'',excerpt:card.dataset.excerpt||'',cid:card.dataset.cid||''});b.classList.add('fav-on');b.innerHTML='♥ '+esc(t().saved)}
         localStorage.setItem('vvkc-favs',JSON.stringify(f));
       }
       if(act==='card')makeCard(card.dataset);
@@ -529,7 +529,7 @@ function makeCard(d){
   let name=d.name||'',givenpy=d.givenpy||'',vibes=d.vibes||'',sur=d.sur||'',surpy=d.surpy||'',surgloss=d.surgloss||'';
   if(!name){name=full.length>2?full.slice(-2):full; if(full.length>2)sur=full[0];}
   if(sur&&!surgloss){const f=SURNAMES.find(s=>s[0]===sur);if(f){surpy=f[1];surgloss=f[2]}}
-  if(!vibes||!givenpy){const e=DATA.names.find(e=>e[0]===name&&e[2]===line)||DATA.names.find(e=>e[0]===name);if(e){givenpy=givenpy||e[1];vibes=vibes||e[7]}}
+  if(!vibes||!givenpy){const e=DATA.names.find(e=>e[0]===name&&e[2]===line)||DATA.names.find(e=>e[0]===name);if(e){givenpy=givenpy||e[1];vibes=vibes||e[7];d.excerpt=d.excerpt||e[8]||'';d.cid=d.cid||e[5]}}
   const syll=givenpy.split(' ');
   const glossEn=ch=>(DATA.chars[ch]||[''])[0];
   let lineEn=LINE_EN[line]||'';
@@ -538,12 +538,12 @@ function makeCard(d){
     if(imgs.length)lineEn='The line evokes '+imgs.join(', ')+'.';
   }
   const vibeLabel={nature:'Nature',water:'Water',light:'Light',jade:'Jade',virtue:'Virtue & wisdom',free:'Freedom',calm:'Calm',bright:'Bright',strong:'Strong',gentle:'Gentle'};
-  const c=document.createElement('canvas');c.width=1080;c.height=1620;
+  const c=document.createElement('canvas');c.width=1080;c.height=1920;
   const x=c.getContext('2d');
-  x.fillStyle='#f7f1e3';x.fillRect(0,0,1080,1620);
+  x.fillStyle='#f7f1e3';x.fillRect(0,0,1080,1920);
   const grad=x.createRadialGradient(200,120,50,200,120,760);grad.addColorStop(0,'rgba(185,138,60,.25)');grad.addColorStop(1,'rgba(185,138,60,0)');
-  x.fillStyle=grad;x.fillRect(0,0,1080,1620);
-  x.strokeStyle='#ddd0b4';x.lineWidth=3;x.strokeRect(46,46,988,1528);
+  x.fillStyle=grad;x.fillRect(0,0,1080,1920);
+  x.strokeStyle='#ddd0b4';x.lineWidth=3;x.strokeRect(46,46,988,1828);
   x.save();x.translate(880,170);x.rotate(-0.05);x.fillStyle='#b03a2e';
   x.beginPath();x.roundRect(-58,-58,116,116,16);x.fill();
   x.fillStyle='#fff8ec';x.font='68px "Songti SC","SimSun",serif';x.textAlign='center';x.textBaseline='middle';x.fillText('名',0,4);x.restore();
@@ -564,14 +564,25 @@ function makeCard(d){
     const g=glossEn(ch);
     x.fillText(ch+'  '+(syll[i]||'')+(g?'  —  '+g:''),540,y);y+=54;
   });
-  y+=10;rule(y,180);y+=52;
+  const gA=glossEn(name[0]),gB=glossEn(name[1]);
+  if(gA&&gB){y+=6;x.fillStyle='#5c5346';x.font='italic 33px Georgia,serif';
+    y=wrapText(x,'Together, '+name+' carries a wish: '+gA+' joined with '+gB+' — two characters, one small poem to live by.',540,y,850,44);}
+  y+=14;rule(y,180);y+=52;
   // the poem
   heading('THE POEM');
-  x.fillStyle='#2b2620';x.font='50px "Songti SC","SimSun",serif';
-  x.fillText('「'+line+'」',540,y,920);y+=50;
+  x.fillStyle='#2b2620';x.font='46px "Songti SC","SimSun",serif';
+  const poemTxt=d.excerpt||('「'+line+'」');
+  // wrap Chinese by character
+  {let cur='';for(const ch of poemTxt){if(x.measureText(cur+ch).width>860&&cur){x.fillText(cur,540,y);y+=60;cur=ch}else cur+=ch}if(cur){x.fillText(cur,540,y);y+=58}}
   x.fillStyle='#7a6f5f';x.font='32px Georgia,"Songti SC",serif';
-  x.fillText(src,540,y,920);y+=44;
-  if(lineEn){x.fillStyle='#5c5346';x.font='italic 34px Georgia,serif';y=wrapText(x,'“'+lineEn+'”',540,y,860,42)}
+  x.fillText(src,540,y,920);y+=52;
+  const collNote={shijing:'The Book of Poetry (诗经) is China\'s oldest poetry collection, over 2,500 years old — the classic source for girls\' and boys\' names alike.',chuci:'The Songs of Chu (楚辞), led by Qu Yuan, are soaring and romantic — fragrant herbs, journeys to heaven, a heart that will not bend.',tang300:'The 300 Tang Poems gather the golden age of Chinese poetry — Li Bai, Du Fu, Wang Wei and their peers.',song300:'Song lyrics (宋词) were written to be sung — intimate, musical, full of moonlight and parting.',huajianji:'Among the Flowers (花间集) is the first great anthology of song-lyrics: perfume, silk curtains and tender longing.',nalan:'Nalan Xingde, a Qing-dynasty aristocrat, wrote lyrics of rare sincerity about love and loss.',nantang:'The Southern Tang emperors Li Jing and Li Yu turned a falling kingdom into some of the most beautiful lyrics ever written.',shuimo:'Ink-wash Tang poems: landscape and feeling brushed in a few quiet strokes.',youmengying:'Dream Shadows (幽梦影) is a book of aphorisms on beauty, books, flowers and how to live elegantly.',mengxue:'Classical primers taught children characters through rhythm and rhyme — many names still echo them.'}[d.cid]||'';
+  x.fillStyle='#5c5346';x.font='italic 33px Georgia,serif';
+  let detail='';
+  if(lineEn)detail+='“'+lineEn+'” ';
+  detail+='Your name takes '+name[0]+' and '+name[1]+' from this passage, so every time it is spoken, a little of the poem speaks with it. ';
+  if(collNote)detail+=collNote;
+  y=wrapText(x,detail,540,y,850,44);
   // vibes
   const tags=vibes?vibes.split(',').filter(Boolean):[];
   if(tags.length){
@@ -598,8 +609,8 @@ function makeCard(d){
     y=wrapText(x,'In China the family name comes first — it is the name you share with your house and your ancestors.',540,y,840,40);
   }
   x.fillStyle='#7a6f5f';x.font='29px Georgia,serif';
-  x.fillText('from 389,355 classical poems · vvkc.com',540,1468);
-  x.font='25px Georgia,serif';x.fillText('诗词取名 · Get your Chinese name from classical poetry',540,1516);
+  x.fillText('from 389,355 classical poems · vvkc.com',540,1768);
+  x.font='25px Georgia,serif';x.fillText('诗词取名 · Get your Chinese name from classical poetry',540,1816);
   const a=document.createElement('a');
   a.download='chinese-name-'+py.replace(/[^a-zA-Z]+/g,'-')+'.png';
   a.href=c.toDataURL('image/png');a.click();
@@ -610,7 +621,7 @@ $('btnMore').onclick=()=>renderBatch(false);
 $('btnFavs').onclick=()=>{
   const f=favs();
   if(!f.length){toast(t().noFav);return}
-  $('results').innerHTML=f.map((x,idx)=>`<article class="card" style="animation-delay:${idx*0.05}s" data-key="${esc(x.key)}" data-full="${esc(x.full)}" data-py="${esc(x.py)}" data-line="${esc(x.line)}" data-src="${esc(x.src)}" data-srcen="${esc(x.srcen||'')}" data-name="${esc(x.name||'')}" data-givenpy="${esc(x.givenpy||'')}" data-vibes="${esc(x.vibes||'')}" data-sur="${esc(x.sur||'')}" data-surpy="${esc(x.surpy||'')}" data-surgloss="${esc(x.surgloss||'')}">
+  $('results').innerHTML=f.map((x,idx)=>`<article class="card" style="animation-delay:${idx*0.05}s" data-key="${esc(x.key)}" data-full="${esc(x.full)}" data-py="${esc(x.py)}" data-line="${esc(x.line)}" data-src="${esc(x.src)}" data-srcen="${esc(x.srcen||'')}" data-name="${esc(x.name||'')}" data-givenpy="${esc(x.givenpy||'')}" data-vibes="${esc(x.vibes||'')}" data-sur="${esc(x.sur||'')}" data-surpy="${esc(x.surpy||'')}" data-surgloss="${esc(x.surgloss||'')}" data-excerpt="${esc(x.excerpt||'')}" data-cid="${esc(x.cid||'')}">
     <div class="fullname">${esc(x.full)}</div><div class="pinyin">${esc(x.py)}</div>
     <div class="line">「${esc(x.line)}」</div><div class="source">${esc(x.src)}</div>
     <div class="actions"><button data-act="speak">🔊 ${esc(t().listen)}</button><button data-act="fav" class="fav-on">♥ ${esc(t().saved)}</button><button data-act="copy">⧉ ${esc(t().copy)}</button><button data-act="card">🖼 ${esc(t().card)}</button></div>
